@@ -11,8 +11,8 @@
  * fails gracefully and points buyers to support.
  */
 export const CLEARSLIP_CONFIG = {
-  GUMROAD_PRODUCT_URL: "https://rebienaldev.gumroad.com/l/clearslip",
-  GUMROAD_PRODUCT_ID: "YOUR_GUMROAD_PRODUCT_ID",
+  GUMROAD_PRODUCT_URL: "https://rebienal.gumroad.com/l/clearslip",
+  GUMROAD_PRODUCT_ID: "VCJ2VCoF_Y8FhWK-y386IA==",
   SUPPORT_EMAIL: "rebienaldev@gmail.com",
   PRICE_USD: "$15",
   PRICE_PHP: "₱799",
