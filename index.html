@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="ClearSlip is a freelancer invoice and quote generator with PH and global payment QR support. Create, print, and send polished documents in minutes."
+    />
+    <title>ClearSlip — Invoice &amp; Quote Generator</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="./assets/favicon.svg" alt="" width="28" height="28" />
+        <div class="brand-copy">
+          <strong>ClearSlip</strong>
+          <span>Invoice &amp; Quote</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="segmented" role="tablist" aria-label="Document mode">
+          <button type="button" class="segmented-btn is-active" data-mode="invoice" id="mode-invoice">
+            Invoice
+          </button>
+          <button type="button" class="segmented-btn" data-mode="quote" id="mode-quote">Quote</button>
+        </div>
+
+        <label class="field-inline">
+          <span>Template</span>
+          <select id="template-select" aria-label="Document template">
+            <option value="agency">Clean Agency</option>
+            <option value="minimal">Minimal Freelance · Pro</option>
+            <option value="executive">Executive Corporate · Pro</option>
+          </select>
+        </label>
+
+        <label class="field-inline">
+          <span>Currency</span>
+          <select id="currency-select" aria-label="Currency">
+            <option value="PHP">PHP (₱)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="SGD">SGD (S$)</option>
+            <option value="AUD">AUD (A$)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="save-status" id="save-status" aria-live="polite">Saved</span>
+        <button type="button" class="btn btn-ghost" id="btn-new-blank">New Blank</button>
+        <button type="button" class="btn btn-ghost" id="btn-export-json">Export JSON</button>
+        <label class="btn btn-ghost file-btn">
+          Import JSON
+          <input type="file" id="import-json" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" class="btn btn-primary" id="btn-print">Print / PDF</button>
+        <button type="button" class="btn btn-pro" id="btn-upgrade">Upgrade to Pro</button>
+        <button type="button" class="pro-badge hidden" id="pro-badge" title="Manage Pro license">
+          Pro
+        </button>
+      </div>
+    </header>
+
+    <nav class="mobile-tabs" aria-label="Editor views">
+      <button type="button" class="mobile-tab is-active" data-view="edit" id="tab-edit">Edit</button>
+      <button type="button" class="mobile-tab" data-view="preview" id="tab-preview">Preview</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="editor" id="editor-pane" aria-label="Document editor">
+        <div class="editor-banner" id="quote-convert-banner">
+          <div>
+            <strong>Quote ready to bill?</strong>
+            <p>Convert this quote into an invoice in one step.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-convert">Convert Quote to Invoice</button>
+        </div>
+
+        <form id="editor-form" autocomplete="on">
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Document</h2>
+            </header>
+            <div class="grid-2">
+              <label class="field">
+                <span id="label-number">Invoice number</span>
+                <input type="text" id="field-number" />
+              </label>
+              <label class="field">
+                <span>Issue date</span>
+                <input type="date" id="field-issue-date" />
+              </label>
+              <label class="field">
+                <span id="label-due">Due date</span>
+                <input type="date" id="field-due-date" />
+              </label>
+              <label class="field">
+                <span>Paper size</span>
+                <select id="paper-select">
+                  <option value="a4">A4</option>
+                  <option value="letter">Letter</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Your business</h2>
+              <button type="button" class="text-btn" id="btn-logo-upload">Upload logo · Pro</button>
+              <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp" hidden />
+            </header>
+            <div class="logo-row hidden" id="logo-row">
+              <img id="logo-thumb" alt="Business logo preview" />
+              <button type="button" class="text-btn" id="btn-logo-remove">Remove logo</button>
+            </div>
+            <div class="grid-2">
+              <label class="field span-2">
+                <span>Business name</span>
+                <input type="text" id="from-name" />
+              </label>
+              <label class="field">
+                <span>Email</span>
+                <input type="email" id="from-email" />
+              </label>
+              <label class="field">
+                <span>Phone</span>
+                <input type="text" id="from-phone" />
+              </label>
+              <label class="field span-2">
+                <span>Address</span>
+                <textarea id="from-address" rows="2"></textarea>
+              </label>
+              <label class="field span-2">
+                <span>TIN / Tax ID</span>
+                <input type="text" id="from-tax-id" />
+              </label>
+            </div>
+            <div class="brand-tools" id="brand-tools">
+              <div class="field">
+                <span>Brand accent · Pro</span>
+                <div class="swatch-row" id="brand-swatches"></div>
+                <input type="color" id="brand-color" value="#1f4a42" />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Client</h2>
+            </header>
+            <div class="preset-row">
+              <label class="field grow">
+                <span>Saved clients · Pro</span>
+                <select id="client-select">
+                  <option value="">Select a saved client</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-ghost" id="btn-save-client">Save</button>
+              <button type="button" class="btn btn-ghost" id="btn-delete-client">Delete</button>
+            </div>
+            <div class="grid-2">
+              <label class="field span-2">
+                <span>Client name</span>
+                <input type="text" id="client-name" />
+              </label>
+              <label class="field span-2">
+                <span>Email</span>
+                <input type="email" id="client-email" />
+              </label>
+              <label class="field span-2">
+                <span>Address</span>
+                <textarea id="client-address" rows="2"></textarea>
+              </label>
+              <label class="field span-2">
+                <span>TIN / Tax ID</span>
+                <input type="text" id="client-tax-id" />
+              </label>
+            </div>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Line items</h2>
+              <button type="button" class="text-btn" id="btn-add-item">Add item</button>
+            </header>
+            <div class="preset-row">
+              <label class="field grow">
+                <span>Line-item presets · Pro</span>
+                <select id="preset-select">
+                  <option value="">Select a saved preset</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-ghost" id="btn-insert-preset">Insert</button>
+              <button type="button" class="btn btn-ghost" id="btn-save-preset">Save</button>
+              <button type="button" class="btn btn-ghost" id="btn-delete-preset">Delete</button>
+            </div>
+            <div id="items-editor" class="items-editor"></div>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Adjustments</h2>
+            </header>
+            <div class="adjust-block">
+              <label class="toggle">
+                <input type="checkbox" id="discount-enabled" />
+                <span>Discount</span>
+              </label>
+              <div class="grid-2" id="discount-fields">
+                <label class="field">
+                  <span>Type</span>
+                  <select id="discount-type">
+                    <option value="percent">Percent (%)</option>
+                    <option value="flat">Flat amount</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Value</span>
+                  <input type="number" id="discount-value" min="0" step="0.01" />
+                </label>
+              </div>
+            </div>
+            <div class="adjust-block">
+              <label class="toggle">
+                <input type="checkbox" id="tax-enabled" />
+                <span>Tax / VAT</span>
+              </label>
+              <div class="grid-2" id="tax-fields">
+                <label class="field">
+                  <span>Label</span>
+                  <input type="text" id="tax-label" />
+                </label>
+                <label class="field">
+                  <span>Rate (%)</span>
+                  <input type="number" id="tax-rate" min="0" step="0.01" />
+                </label>
+              </div>
+            </div>
+            <div class="adjust-block">
+              <label class="toggle">
+                <input type="checkbox" id="ewt-enabled" />
+                <span>PH Withholding Tax / EWT</span>
+              </label>
+              <p class="hint">Subtracted on the document as Less: Withholding Tax (EWT), computed on fees exclusive of VAT.</p>
+              <div class="grid-2" id="ewt-fields">
+                <label class="field">
+                  <span>EWT rate (%)</span>
+                  <input type="number" id="ewt-rate" min="0" step="0.01" />
+                </label>
+              </div>
+            </div>
+            <div class="adjust-block">
+              <label class="toggle">
+                <input type="checkbox" id="deposit-enabled" />
+                <span>Deposit / milestone split</span>
+              </label>
+              <div class="grid-2" id="deposit-fields">
+                <label class="field">
+                  <span>Deposit due now (%)</span>
+                  <input type="number" id="deposit-percent" min="0" max="100" step="1" />
+                </label>
+              </div>
+            </div>
+            <dl class="totals-live" id="totals-live"></dl>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Payment</h2>
+            </header>
+            <div class="preset-chips" id="payment-chips" role="listbox" aria-label="Payment method"></div>
+            <div class="grid-2">
+              <label class="field span-2">
+                <span>Account name</span>
+                <input type="text" id="pay-name" />
+              </label>
+              <label class="field span-2">
+                <span id="pay-account-label">GCash mobile number</span>
+                <input type="text" id="pay-account" />
+              </label>
+              <label class="field span-2">
+                <span>Payment notes</span>
+                <textarea id="pay-notes" rows="2"></textarea>
+              </label>
+            </div>
+            <div class="qr-tools">
+              <div>
+                <strong>Payment QR · Pro</strong>
+                <p class="hint">Upload a GCash, Maya, QR Ph, or PayPal QR. Stored locally on this device.</p>
+              </div>
+              <div class="qr-actions">
+                <button type="button" class="btn btn-ghost" id="btn-qr-upload">Upload QR</button>
+                <button type="button" class="btn btn-ghost hidden" id="btn-qr-remove">Remove QR</button>
+                <input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp" hidden />
+              </div>
+              <img id="qr-thumb" class="qr-thumb hidden" alt="Payment QR preview" />
+            </div>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Notes &amp; terms</h2>
+            </header>
+            <label class="field">
+              <span>Notes to client</span>
+              <textarea id="field-notes" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>Terms</span>
+              <textarea id="field-terms" rows="3"></textarea>
+            </label>
+          </section>
+        </form>
+      </section>
+
+      <section class="preview" id="preview-pane" aria-label="Document preview">
+        <div class="preview-toolbar">
+          <div>
+            <strong>Live preview</strong>
+            <span id="preview-meta">A4 · Invoice</span>
+          </div>
+          <div class="segmented compact" role="group" aria-label="Paper size">
+            <button type="button" class="segmented-btn is-active" data-paper="a4" id="paper-a4">A4</button>
+            <button type="button" class="segmented-btn" data-paper="letter" id="paper-letter">Letter</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="preview-stage">
+          <div class="sheet-frame" id="sheet-frame">
+            <div class="sheet-scaler" id="sheet-scaler">
+              <article class="sheet paper-a4 tpl-agency" id="sheet"></article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+      <div class="modal">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">ClearSlip Pro</p>
+            <h2 id="upgrade-title">Upgrade to Pro — $15 / ₱799 One-Time</h2>
+          </div>
+          <button type="button" class="icon-btn" id="upgrade-close" aria-label="Close">×</button>
+        </header>
+        <p class="modal-lead">
+          Keep the free builder for everyday invoices. Unlock studio branding, payment QR, extra templates, and saved presets with a one-time license.
+        </p>
+        <div class="compare">
+          <article>
+            <h3>Free</h3>
+            <ul>
+              <li>Quote and invoice builder</li>
+              <li>PHP, USD, EUR, GBP, SGD, AUD</li>
+              <li>Discount, VAT, EWT, deposit split</li>
+              <li>GCash, Maya, bank, Wise, PayPal details</li>
+              <li>Clean Agency template</li>
+              <li>Print to PDF and JSON drafts</li>
+              <li>Local auto-save</li>
+            </ul>
+          </article>
+          <article class="compare-pro">
+            <h3>Pro</h3>
+            <ul>
+              <li>Everything in Free</li>
+              <li>Minimal Freelance &amp; Executive Corporate templates</li>
+              <li>Custom logo and brand accent color</li>
+              <li>Remove the ClearSlip footer watermark</li>
+              <li>Payment QR image upload</li>
+              <li>1-click Quote to Invoice conversion</li>
+              <li>Saved client profiles and line-item presets</li>
+            </ul>
+          </article>
+        </div>
+        <div class="license-box">
+          <a class="btn btn-primary" id="gumroad-link" href="https://rebienaldev.gumroad.com/l/clearslip" target="_blank" rel="noopener noreferrer">
+            Buy Pro on Gumroad
+          </a>
+          <label class="field">
+            <span>License key</span>
+            <input type="text" id="license-input" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off" />
+          </label>
+          <button type="button" class="btn btn-secondary" id="btn-activate">Activate license</button>
+          <p class="license-msg" id="license-msg"></p>
+          <p class="hint">
+            Need help? Email
+            <a href="mailto:rebienaldev@gmail.com">rebienaldev@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="license-modal" role="dialog" aria-modal="true" aria-labelledby="license-title">
+      <div class="modal modal-sm">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">License</p>
+            <h2 id="license-title">ClearSlip Pro is active</h2>
+          </div>
+          <button type="button" class="icon-btn" id="license-close" aria-label="Close">×</button>
+        </header>
+        <p>Activated key: <strong id="license-masked">••••</strong></p>
+        <p class="hint">Pro stays on this browser until you deactivate it. Your documents remain local.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-deactivate">Deactivate on this device</button>
+          <button type="button" class="btn btn-primary" id="license-done">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <style id="print-page-style">
+      @page {
+        size: A4;
+        margin: 10mm;
+      }
+    </style>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
